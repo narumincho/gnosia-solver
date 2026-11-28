@@ -1971,3 +1971,80 @@ dialog.modal-dialog[open] {
 .player-status-icon.status-attacked {
   color: #f87171;
 }
+
+/* 根拠モーダル: 場合分け */
+.explanation-section {
+  margin-bottom: 1.2rem;
+}
+
+.explanation-section-title {
+  margin: 0 0 0.4rem;
+  font-size: 0.9rem;
+  color: var(--text-main);
+}
+
+.pattern-cases {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.pattern-case {
+  border: 1px solid rgb(148 163 184 / 25%);
+  border-radius: 8px;
+  padding: 0.6rem 0.8rem;
+}
+
+.pattern-case-header {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin-bottom: 0.4rem;
+}
+
+.pattern-case-label {
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.pattern-case-worlds {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+}
+
+.pattern-case-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-bottom: 0.4rem;
+}
+
+.pattern-chip {
+  font-size: 0.72rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid rgb(148 163 184 / 35%);
+  color: var(--text-main);
+}
+
+.pattern-chip-real {
+  border-color: rgb(16 185 129 / 60%);
+  background: rgb(16 185 129 / 12%);
+}
+
+.pattern-chip-fake {
+  border-color: rgb(244 63 94 / 60%);
+  background: rgb(244 63 94 / 12%);
+}
+
+.pattern-reasons {
+  margin: 0;
+  padding-left: 1.2rem;
+  font-size: 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}

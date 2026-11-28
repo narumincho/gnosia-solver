@@ -243,7 +243,7 @@ export function EventTimeline({
       },
       {
         key: "share-lie",
-        label: "嘘に気づいたのを共有",
+        label: "嘘に気づいたのを\u200b共有",
         className: "btn-add-share-lie",
         title: "他の乗員からの密告・嘘の共有を記録",
         options: {

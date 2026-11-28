@@ -312,19 +312,22 @@ body {
 }
 
 .player-card.frozen {
-  opacity: 0.5;
   border-color: #3b82f6;
   background: rgb(30 58 138 / 15%);
 }
 
 .player-card.attacked {
-  opacity: 0.5;
   border-color: #f43f5e;
   background: rgb(136 19 55 / 15%);
 }
 
-.player-card.is-dead:hover {
-  opacity: 0.85;
+/* 死亡者は名前と確率を少し控えめにする (カード全体は薄くせず、根拠ボタンなどは読めるままにする) */
+.player-card.is-dead .player-name {
+  color: #cbd5e1;
+}
+
+.player-card.is-dead .role-prob-list {
+  opacity: 0.8;
 }
 
 .player-card.is-perspective {
@@ -1080,16 +1083,16 @@ body {
   font-weight: 600;
   border-radius: 6px;
   cursor: pointer;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  overflow: hidden;
+  text-align: center;
+  line-height: 1.3;
   transition: all 0.15s ease;
   border: 1px solid transparent;
 }
 
+/* ラベルは省略せず、入りきらないときは区切り (<wbr>) の位置で折り返す */
 .btn-add-event span {
-  overflow: hidden;
-  text-overflow: ellipsis;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 .btn-add-engineer-co {
@@ -1182,7 +1185,7 @@ body {
 
 .btn-add-attack {
   background: rgb(244 63 94 / 15%);
-  color: #f43f5e;
+  color: #fb7185;
   border-color: rgb(244 63 94 / 35%);
 }
 
@@ -1623,19 +1626,21 @@ dialog.modal-dialog[open] {
 
 /* 確定理由 (根拠) 表示 */
 .explain-btn {
-  background: transparent;
-  border: 1px solid var(--border-color);
+  background: rgb(56 189 248 / 12%);
+  border: 1px solid rgb(56 189 248 / 55%);
   border-radius: 4px;
-  color: var(--text-muted);
-  font-size: 0.68rem;
-  padding: 0.05rem 0.4rem;
+  color: #7dd3fc;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.1rem 0.5rem;
   cursor: pointer;
   transition: all 0.18s ease;
 }
 
 .explain-btn:hover {
-  border-color: rgb(56 189 248 / 60%);
-  color: var(--accent-primary, #38bdf8);
+  background: rgb(56 189 248 / 25%);
+  border-color: #38bdf8;
+  color: #e0f2fe;
 }
 
 .explanation-note {
@@ -2047,4 +2052,57 @@ dialog.modal-dialog[open] {
   display: flex;
   flex-direction: column;
   gap: 0.2rem;
+}
+
+/*
+ * 横長の PC 表示: プレイヤー一覧を画面の高さいっぱいに広げ、
+ * グラフを上・確率を下に縦積みにしてカードの大きさに合わせてグラフを拡大する
+ */
+@media (width > 1100px) {
+  .app-container {
+    min-height: 100vh;
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+
+  .main-content {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .player-grid {
+    flex: 1;
+    grid-auto-rows: minmax(190px, 1fr);
+  }
+
+  .player-card-body {
+    flex: 1;
+    min-height: 0;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+  }
+
+  .player-card .role-pie-wrapper {
+    flex: 1 1 0;
+    width: 100%;
+    height: auto;
+    min-height: 72px;
+    max-height: 170px;
+  }
+
+  .player-card .role-pie-svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* 確率の行数によらずグラフの大きさをそろえるため、下段の高さを確保する */
+  .player-card-side {
+    flex: 0 0 auto;
+    min-height: 4.6rem;
+    justify-content: flex-start;
+  }
+
+  .role-prob-list {
+    font-size: 0.74rem;
+  }
 }

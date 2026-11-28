@@ -303,6 +303,20 @@ export type SolverResult = {
   contradictionReason?: string | undefined;
   // 有効な配役一覧（上位100件など）
   sampleWorlds: ReadonlyArray<RoleAssignment>;
+  // SolverOptions.patternPlayerIds を指定したときの、その人物たちの役職の組み合わせごとの集計
+  patterns?: ReadonlyArray<SolverPattern> | undefined;
+};
+
+/** 指定した人物たちの役職の組み合わせ1つ分の集計 */
+export type SolverPattern = {
+  // patternPlayerIds の人物の役職
+  readonly assignment: Readonly<RoleAssignment>;
+  // この組み合わせで成立する世界の数
+  readonly worlds: number;
+  // この組み合わせの中での各プレイヤーの各役職確率
+  readonly roleProbabilities: Readonly<
+    Record<string, Readonly<Record<Role, number>>>
+  >;
 };
 
 // プレイヤー視点

@@ -9,6 +9,7 @@ import {
   InvestigationEvent,
   Role,
   RoleAssignment,
+  SolverPattern,
   SolverResult,
 } from "../types.ts";
 
@@ -27,6 +28,8 @@ export type SolverOptions = {
   perspectivePlayerId?: string | undefined; // 視点プレイヤー (指定なし = 客観・神視点)
   perspectiveRole?: Role | undefined; // 視点プレイヤーの役職固定
   gnosiaComrades?: ReadonlyArray<string> | undefined; // 仲間グノーシアのプレイヤーID配列 (自分がグノーシアの時)
+  // 指定すると、この人物たちの役職の組み合わせごとの集計を SolverResult.patterns に入れる
+  patternPlayerIds?: ReadonlyArray<string> | undefined;
 };
 
 /**
@@ -1164,6 +1167,14 @@ export class GnosiaSolver {
       enemyWeightedCounts[pid] = 0;
     }
 
+    // パターン (patternPlayerIds の役職の組み合わせ) ごとの重み付きカウント
+    const patternPlayerIds = options.patternPlayerIds ?? [];
+    const patternAccumulators = new Map<string, {
+      readonly assignment: RoleAssignment;
+      worlds: number;
+      readonly roleCounts: Record<string, Record<Role, number>>;
+    }>();
+
     const currentAssignment: RoleAssignment = {};
     const remainingRoleCounts: Record<Role, number> = {
       ...targetRoleCounts,
@@ -1602,6 +1613,43 @@ export class GnosiaSolver {
           sampleWorlds.push(fullSample);
         }
 
+        // パターンごとの集計
+        if (patternPlayerIds.length > 0) {
+          const key = patternPlayerIds.map((pid) =>
+            currentAssignment[pid] ?? "?"
+          ).join(",");
+          let acc = patternAccumulators.get(key);
+          if (!acc) {
+            const assignment: RoleAssignment = {};
+            for (const pid of patternPlayerIds) {
+              const r = currentAssignment[pid];
+              if (r) assignment[pid] = r;
+            }
+            const roleCounts: Record<string, Record<Role, number>> = {};
+            for (const pid of playerIds) {
+              const counts = {} as Record<Role, number>;
+              for (const r of allRoles) counts[r] = 0;
+              roleCounts[pid] = counts;
+            }
+            acc = { assignment, worlds: 0, roleCounts };
+            patternAccumulators.set(key, acc);
+          }
+          acc.worlds += weight;
+          for (const pid of constrainedPlayerIds) {
+            const r = currentAssignment[pid];
+            const roleMap = acc.roleCounts[pid];
+            if (r && roleMap) roleMap[r] += weight;
+          }
+          for (const pid of unconstrainedPlayerIds) {
+            const roleMap = acc.roleCounts[pid];
+            if (!roleMap) continue;
+            for (const r of allRoles) {
+              roleMap[r] += remainingRoleCounts[r] / unconstrainedCount *
+                weight;
+            }
+          }
+        }
+
         // キーパーソンたちの集計
         for (const pid of constrainedPlayerIds) {
           const r = currentAssignment[pid];
@@ -1712,6 +1760,25 @@ export class GnosiaSolver {
       definiteRoles,
       hasContradiction: false,
       sampleWorlds,
+      ...(patternPlayerIds.length > 0
+        ? {
+          patterns: [...patternAccumulators.values()].map((
+            acc,
+          ): SolverPattern => {
+            const probs: Record<string, Record<Role, number>> = {};
+            for (const [pid, counts] of Object.entries(acc.roleCounts)) {
+              const p = {} as Record<Role, number>;
+              for (const r of allRoles) p[r] = counts[r] / acc.worlds;
+              probs[pid] = p;
+            }
+            return {
+              assignment: acc.assignment,
+              worlds: acc.worlds,
+              roleProbabilities: probs,
+            };
+          }),
+        }
+        : {}),
     };
   }
 }

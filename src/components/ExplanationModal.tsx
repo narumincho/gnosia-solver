@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState } from "preact/hooks";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { Lightbulb, X } from "lucide-preact";
 import { GameEvent, GameSettings, ROLE_DEFINITIONS } from "../types.ts";
 import { SolverOptions } from "../solver/solver.ts";
 import { Conclusion, isReasonEvent } from "../solver/explain.ts";
+import { explainByPatterns } from "../solver/patterns.ts";
 import { EventDescription } from "./timeline/EventDescription.tsx";
+import { PatternExplanationView } from "./PatternExplanationView.tsx";
 import { handleDialogBackdropClick } from "../utils/dialog.ts";
 
 export type ExplanationTarget = {
@@ -95,6 +97,20 @@ export function ExplanationModal({
     };
   }, [target, settings, events, solverOptions]);
 
+  const patternExplanation = useMemo(
+    () =>
+      target
+        ? explainByPatterns(
+          settings,
+          events,
+          solverOptions,
+          target.playerId,
+          target.conclusion,
+        )
+        : undefined,
+    [target, settings, events, solverOptions],
+  );
+
   const playerName = target
     ? settings.players.find((p) => p.id === target.playerId)?.name ??
       target.playerId
@@ -109,7 +125,7 @@ export function ExplanationModal({
       id="explanation-dialog"
       ref={dialogRef}
       className="modal-dialog"
-      style={{ maxWidth: "640px" }}
+      style={{ maxWidth: "720px" }}
       closedby="any"
       onClose={onClose}
       onClick={handleDialogBackdropClick}
@@ -135,17 +151,28 @@ export function ExplanationModal({
         </button>
       </div>
 
+      {perspectiveName && (
+        <p className="explanation-note">
+          ※ {perspectiveName} 視点
+          {solverOptions.perspectiveRole
+            ? ` (${ROLE_DEFINITIONS[solverOptions.perspectiveRole].name})`
+            : ""} を前提とした結論です。
+        </p>
+      )}
+
+      {patternExplanation && (
+        <section className="explanation-section">
+          <h4 className="explanation-section-title">場合分け</h4>
+          <PatternExplanationView
+            explanation={patternExplanation}
+            settings={settings}
+          />
+        </section>
+      )}
+
+      <h4 className="explanation-section-title">根拠となったイベント</h4>
       <p className="explanation-note">
         以下のイベントは、1つでも取り除くとこの結論が成り立たなくなります。
-        {perspectiveName && (
-          <>
-            <br />
-            ※ {perspectiveName} 視点
-            {solverOptions.perspectiveRole
-              ? ` (${ROLE_DEFINITIONS[solverOptions.perspectiveRole].name})`
-              : ""} を前提とした結論です。
-          </>
-        )}
       </p>
 
       {progress.state === "running"

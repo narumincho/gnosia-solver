@@ -321,15 +321,6 @@ body {
   background: rgb(136 19 55 / 15%);
 }
 
-/* 死亡者は名前と確率を少し控えめにする (カード全体は薄くせず、根拠ボタンなどは読めるままにする) */
-.player-card.is-dead .player-name {
-  color: #cbd5e1;
-}
-
-.player-card.is-dead .role-prob-list {
-  opacity: 0.8;
-}
-
 .player-card.is-perspective {
   border-color: #38bdf8;
   box-shadow: 0 0 15px rgb(56 189 248 / 20%);
@@ -2077,8 +2068,7 @@ dialog.modal-dialog[open] {
   .player-card-body {
     flex: 1;
     min-height: 0;
-    flex-direction: column;
-    flex-wrap: nowrap;
+    flex-flow: column nowrap;
     align-items: stretch;
   }
 
@@ -2105,4 +2095,13 @@ dialog.modal-dialog[open] {
   .role-prob-list {
     font-size: 0.74rem;
   }
+}
+
+/* 死亡者は名前と確率を少し控えめにする (カード全体は薄くせず、根拠ボタンなどは読めるままにする) */
+.player-card.is-dead .player-name {
+  color: #cbd5e1;
+}
+
+.player-card.is-dead .role-prob-list {
+  opacity: 0.8;
 }

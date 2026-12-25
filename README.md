@@ -1,5 +1,13 @@
 # GNOSIA SOLVER (グノーシア推理ソルバー)
 
+> [!IMPORTANT]
+> このアプリは、ナルミンチョの創作記録 (narumincho.com) に移植しました。
+>
+> - アプリ: <https://narumincho.com/apps/gnosia-solver/>
+> - 紹介ページ: <https://narumincho.com/gnosia-solver/>
+> - ソースコード:
+>   [narumincho/narumincho-com の src/gnosia-solver](https://github.com/narumincho/narumincho-com/tree/main/src/gnosia-solver)
+
 『グノーシア
 (GNOSIA)』の推理・配役特定を強力にサポートする電脳人狼支援ツールです。\
 ゲーム設定（乗員数・役職構成）および日々のイベント（CO、エンジニア調査、ドクター医療報告、**嘘の看破**、コールドスリープ、襲撃消滅など）を入力することで、成立する配役パターン（可能世界）を高速に全探索し、**神視点（客観）および各プレイヤー視点でのグノーシア確率・役職確率**をリアルタイムに算出・可視化します。
